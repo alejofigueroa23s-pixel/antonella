@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz 2 Meses Antonella 💗</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #ffb3dd 0%, #ff7eb3 40%, #120018 100%);
+      font-family: 'Arial', sans-serif;
+      color: white;
+    }
+
+    canvas { position: fixed; inset: 0; }
+
+    .tap {
+      position: fixed; top: 10px; width: 100%; text-align: center;
+      font-size: 0.85em; opacity: 0.85; z-index: 4;
+    }
+
+    .foto {
+      position: fixed;
+      top: 12%; left: 50%; transform: translateX(-50%);
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid #ff9acb;
+      box-shadow: 0 0 25px rgba(255,154,203,0.8);
+      z-index: 3;
+      animation: aparecer 2.5s ease-in-out;
+    }
+
+    .foto img { width: 100%; height: 100%; object-fit: cover; }
+
+    .mensaje {
+      position: fixed; bottom: 6%; left: 50%; transform: translateX(-50%);
+      text-align: center; padding: 24px; width: 92%; max-width: 400px;
+      background: rgba(0,0,0,0.45); border-radius: 24px;
+      backdrop-filter: blur(10px); z-index: 2;
+    }
+
+    .mensaje h1 { font-size: 2em; margin-bottom: 6px; color: #ffd1ea; }
+    .fecha { font-size: 0.9em; opacity: 0.85; margin-bottom: 12px; }
+    .mensaje p { font-size: 1em; line-height: 1.6em; min-height: 220px; }
+
+    .corazon {
+      font-size: 2.8em; margin-top: 12px; color: #ff5fa2;
+      animation: latir 1.4s infinite; display: none;
+    }
+
+    @keyframes latir {
+      0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)}
+    }
+
+    @keyframes aparecer {
+      from{opacity:0; transform:translate(-50%,30px)}
+      to{opacity:1; transform:translate(-50%,0)}
+    }
+  </style>
+</head>
+<body>
+
+<div class="tap">💗 Tocá la pantalla para escuchar la música 💗</div>
+
+<audio id="musica" loop>
+  <source src="i-wanna-be-yours.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="galaxia"></canvas>
+
+<div class="foto">
+  <!-- 📸 PONÉ TU FOTO CON ESTE NOMBRE -->
+  <img src="foto.jpg" alt="Nosotros">
+</div>
+
+<div class="mensaje">
+  <h1>Antonella 💗</h1>
+  <div class="fecha">15/10/2025 · 2 meses juntos ✨</div>
+  <p id="texto"></p>
+  <div class="corazon" id="corazon">💗</div>
+</div>
+
+<script>
+const textoCompleto = `Hoy cumplimos dos meses juntos y todavía me cuesta explicar con palabras todo lo que siento por vos.
+
+Te amo mucho, gordita hermosa, princesa. Desde que llegaste a mi vida, todo se volvió más lindo, más real y más nuestro.
+
+Cada momento a tu lado, por simple que sea, se vuelve especial. Tu sonrisa es mi calma, tu abrazo mi lugar seguro y tu amor lo más lindo que me pasó.
+
+Esta galaxia girando con estrellas y planetas representa lo que siento por vos: algo que no se detiene, que crece y que brilla cada día más.
+
+Gracias por estos dos meses tan hermosos. Ojalá sigamos sumando meses, recuerdos y sueños juntos.
+
+Siempre vos. Siempre nosotros.`;
+
+let i = 0;
+const texto = document.getElementById('texto');
+const corazon = document.getElementById('corazon');
+
+function escribir(){
+  if(i < textoCompleto.length){
+    texto.innerHTML += textoCompleto[i] === '\n' ? '<br>' : textoCompleto[i];
+    i++;
+    setTimeout(escribir, 35);
+  } else {
+    corazon.style.display = 'block';
+  }
+}
+
+const canvas = document.getElementById('galaxia');
+const ctx = canvas.getContext('2d');
+const musica = document.getElementById('musica');
+
+document.body.addEventListener('click', ()=>{ musica.play(); escribir(); }, { once:true });
+
+function resize(){ canvas.width = innerWidth; canvas.height = innerHeight }
+resize(); addEventListener('resize', resize);
+
+const centro = { x:()=>canvas.width/2, y:()=>canvas.height/2 };
+const estrellas=[]; for(let i=0;i<1000;i++) estrellas.push({a:Math.random()*6.28,r:Math.random()*Math.min(innerWidth,innerHeight)/1.7,t:Math.random()*1.6+.3,v:Math.random()*.001+.0003});
+const planetas=[]; for(let i=0;i<5;i++) planetas.push({a:Math.random()*6.28,r:80+i*65,t:7+i*2.5,v:.001+i*.00035,c:`rgba(255,${140+i*20},${190+i*10},.95)`});
+
+function animar(){
+  ctx.fillStyle='rgba(18,0,24,.2)'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  estrellas.forEach(e=>{ e.a+=e.v; const x=centro.x()+Math.cos(e.a)*e.r, y=centro.y()+Math.sin(e.a)*e.r; ctx.beginPath(); ctx.arc(x,y,e.t,0,6.28); ctx.fillStyle='rgba(255,210,235,.9)'; ctx.fill(); });
+  planetas.forEach(p=>{ p.a+=p.v; const x=centro.x()+Math.cos(p.a)*p.r, y=centro.y()+Math.sin(p.a)*p.r; ctx.beginPath(); ctx.arc(x,y,p.t,0,6.28); ctx.shadowColor='#ffb6dd'; ctx.shadowBlur=18; ctx.fillStyle=p.c; ctx.fill(); ctx.shadowBlur=0; });
+  requestAnimationFrame(animar);
+}
+animar();
+</script>
+</body>
+</html>
